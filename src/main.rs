@@ -66,22 +66,19 @@ impl<T> IntoIterator for Pool<T> {
     }
 }
 
+// intentionally ignores repeated 1,2,4, by filtering out 1 appearing as (num - 1)/3
 fn reverse_collatz(num: u128) -> impl Iterator<Item = u128> {
-    once(num*2).chain(once((num - 1)/3).filter(move |n| n*3 + 1 == num && n%2 != 0))
+    once(num*2).chain(once((num - 1)/3).filter(move |n|n!=&1 && n*3 + 1 == num && n%2 != 0))
 }
 
 // Example usage to reverse the collatz map to find all integers with a breadth first search
 fn main() {
-    let mut covered = HashSet::new();
-    covered.insert(1);
     let pool = Pool::new(vec![1]);
     let funnel = pool.funnel();
     for item in pool {
         println!("Found: {item}");
         for revd in reverse_collatz(item) {
-            if covered.insert(revd) {
-                funnel.pour(revd);
-            }
+            funnel.pour(revd);
         }
     }
 }
