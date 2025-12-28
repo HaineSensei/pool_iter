@@ -76,7 +76,6 @@ fn main() {
     let pool = Pool::new(vec![1]);
     let funnel = pool.funnel();
     for item in pool {
-        println!("Found: {item}");
         for revd in reverse_collatz(item) {
             funnel.pour(revd);
         }
